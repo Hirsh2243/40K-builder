@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>40K Meta Analyzer</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+textarea { width: 100%; height: 200px; }
+button { padding: 10px; margin-top: 10px; }
+pre { background: #111; color: #0f0; padding: 15px; }
+</style>
+</head>
+<body>
+
+<h1>Warhammer 40K Meta Analyzer</h1>
+
+<textarea id="input">
+{
+"faction": "Grey Knights",
+"units": [
+{"name": "Paladins", "count": 10},
+{"name": "Interceptors", "count": 10},
+{"name": "Dreadknight", "count": 2}
+]
+}
+</textarea>
+
+<button onclick="analyze()">Analyze Army</button>
+
+<pre id="output"></pre>
+
+<script>
+const UNIT_DB = {
+Paladins: { durability: 9, mobility: 4, damage: 7 },
+Interceptors: { durability: 5, mobility: 9, damage: 5 },
+Dreadknight: { durability: 8, mobility: 6, damage: 9 }
+};
+
+const META = {
+Aeldari: { speed: 10, damage: 9 },
+Necrons: { speed: 4, damage: 6 }
+};
+
+function analyzeArmy(army) {
+let score = { durability: 0, mobility: 0, damage: 0 };
+
+army.units.forEach(u => {
+let data = UNIT_DB[u.name];
+score.durability += data.durability * u.count;
+score.mobility += data.mobility * u.count;
+score.damage += data.damage * u.count;
+});
+
+return score;
+}
+
+function matchup(score, enemy) {
+return (
+score.durability - enemy.damage +
+score.mobility - enemy.speed
+);
+}
+
+function analyze() {
+const input = JSON.parse(document.getElementById("input").value);
+const score = analyzeArmy(input);
+
+let results = "";
+
+for (let faction in META) {
+let m = matchup(score, META[faction]);
+results += faction + ": " + (50 + m) + "% win chance\n";
+}
+
+document.getElementById("output").textContent =
+JSON.stringify(score, null, 2) + "\n\n" + results;
+}
+</script>
+
+</body>
+</html>
